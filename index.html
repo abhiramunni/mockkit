@@ -843,3 +843,164 @@ function openQuestion(id){
   $("qCat").textContent = CATS[q.cat];
   $("qTitle").textContent = q.q;
   var diffCls = q.diff==="Easy"?"easy":(q.diff==="Medium"?"med":"hard");
+  $("qTags").innerHTML = '<span class="pill '+diffCls+'">'+esc(q.diff)+'</span>' +
+    (state.practised[q.id] ? '<span class="pill">Practised</span>' : '<span class="pill">Not practised yet</span>') +
+    (state.starred[q.id] ? '<span class="pill">Starred</span>' : '');
+  $("qWhy").textContent = q.why;
+  $("qOutline").innerHTML = q.outline.map(function(o){ return "<li>"+esc(o)+"</li>"; }).join("");
+  $("qSample").textContent = q.sample;
+  syncQButtons();
+  $("qModal").classList.add("open");
+}
+function syncQButtons(){
+  if(!currentQ) return;
+  $("qStarBtn").textContent = state.starred[currentQ.id] ? "Unstar this question" : "Star this question";
+  $("qPractisedBtn").textContent = state.practised[currentQ.id] ? "Practised — tap to undo" : "Mark practised";
+}
+function closeQuestion(){ $("qModal").classList.remove("open"); currentQ = null; }
+$("qClose").onclick = closeQuestion;
+$("qModal").addEventListener("click", function(e){ if(e.target===$("qModal")) closeQuestion(); });
+$("qStarBtn").onclick = function(){
+  if(!currentQ) return;
+  state.starred[currentQ.id] = !state.starred[currentQ.id];
+  saveState(); syncQButtons(); renderBank();
+  toast(state.starred[currentQ.id] ? "Starred — it will show in Starred only." : "Star removed.");
+};
+$("qPractisedBtn").onclick = function(){
+  if(!currentQ) return;
+  state.practised[currentQ.id] = !state.practised[currentQ.id];
+  if(state.practised[currentQ.id]) touchPractice();
+  saveState(); syncQButtons(); renderBank(); renderStats();
+  toast(state.practised[currentQ.id] ? "Marked practised. Keep going." : "Marked not practised.");
+};
+$("qCopyBtn").onclick = function(){
+  if(!currentQ) return;
+  var txt = currentQ.q + "\n\nWhy they ask: " + currentQ.why + "\n\nModel outline:\n- " + currentQ.outline.join("\n- ") + "\n\nSample: " + currentQ.sample;
+  copyText(txt, "Question copied.");
+};
+$("bankSearch").addEventListener("input", function(){ bankQuery = this.value; renderBank(); });
+$("starredOnlyBtn").onclick = function(){
+  bankStarredOnly = !bankStarredOnly;
+  this.setAttribute("aria-pressed", bankStarredOnly ? "true" : "false");
+  this.textContent = bankStarredOnly ? "Starred only ×" : "Starred only";
+  renderBank();
+};
+function copyText(txt, msg){
+  function done(){ toast(msg || "Copied."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+}
+function fallbackCopy(txt){
+  try{
+    var ta = document.createElement("textarea"); ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  }catch(e){}
+}
+
+/* ================= stories ================= */
+var editingStoryId = null;
+function renderStories(){
+  var list = $("storyList"); list.innerHTML = "";
+  state.stories.forEach(function(s){
+    var d = el("div","story");
+    d.innerHTML =
+      '<div class="st-top"><h4>'+esc(s.title)+'</h4>' +
+      '<span style="display:flex;gap:6px;flex-shrink:0"><button class="icon-btn" type="button" data-act="edit">Edit</button><button class="icon-btn" type="button" data-act="del">Delete</button></span></div>' +
+      '<p><b>Situation</b> — '+esc(s.s||"—")+'</p>' +
+      '<p><b>Task</b> — '+esc(s.t||"—")+'</p>' +
+      '<p><b>Action</b> — '+esc(s.a||"—")+'</p>' +
+      '<p><b>Result</b> — '+esc(s.r||"—")+'</p>';
+    d.querySelector('[data-act="edit"]').onclick = function(){
+      editingStoryId = s.id;
+      $("sfTitle").value = s.title; $("sfS").value = s.s; $("sfT").value = s.t; $("sfA").value = s.a; $("sfR").value = s.r;
+      $("storyAddBtn").textContent = "Save story";
+      $("storyCancelEdit").hidden = false;
+      try{ $("storyForm").scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
+      $("sfTitle").focus();
+    };
+    d.querySelector('[data-act="del"]').onclick = function(){
+      state.stories = state.stories.filter(function(x){ return x.id!==s.id; });
+      saveState(); renderStories();
+      toast("Story deleted.");
+    };
+    list.appendChild(d);
+  });
+  $("storyCount").textContent = state.stories.length;
+}
+$("storyForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var title = $("sfTitle").value.trim();
+  if(!title){ toast("Give the story a title first."); return; }
+  if(editingStoryId){
+    var s = null;
+    state.stories.forEach(function(x){ if(x.id===editingStoryId) s=x; });
+    if(s){ s.title=title; s.s=$("sfS").value.trim(); s.t=$("sfT").value.trim(); s.a=$("sfA").value.trim(); s.r=$("sfR").value.trim(); }
+    editingStoryId = null;
+    $("storyAddBtn").textContent = "Add story";
+    $("storyCancelEdit").hidden = true;
+    toast("Story saved.");
+  } else {
+    if(state.stories.length>=6){ toast("Six stories is the limit — delete one to add another."); return; }
+    state.stories.push({id:"s"+Date.now(), title:title, s:$("sfS").value.trim(), t:$("sfT").value.trim(), a:$("sfA").value.trim(), r:$("sfR").value.trim()});
+    toast("Story added. Read it out loud once.");
+  }
+  saveState(); renderStories();
+  $("storyForm").reset();
+});
+$("storyCancelEdit").onclick = function(){
+  editingStoryId = null; $("storyForm").reset();
+  $("storyAddBtn").textContent = "Add story"; this.hidden = true;
+};
+
+/* ================= checklist ================= */
+function renderChecklist(){
+  var ul = $("checkList"); ul.innerHTML = "";
+  var done = 0;
+  CHECKLIST.forEach(function(c){
+    var isDone = !!state.check[c.id]; if(isDone) done++;
+    var li = el("li", isDone?"done":"");
+    li.innerHTML = '<span class="box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span>'+esc(c.t)+'</span>';
+    li.onclick = function(){
+      state.check[c.id] = !state.check[c.id];
+      saveState(); renderChecklist();
+    };
+    ul.appendChild(li);
+  });
+  $("checkCount").textContent = done + " of " + CHECKLIST.length + " done";
+  var ring = $("checkRing");
+  var frac = done / CHECKLIST.length;
+  ring.setAttribute("stroke-dashoffset", String(Math.round(163.4*(1-frac)*10)/10));
+}
+
+/* ================= ask them + guides ================= */
+function renderAsk(){
+  var ul = $("askList"); ul.innerHTML = "";
+  ASK_THEM.forEach(function(q, i){
+    var li = el("li");
+    li.innerHTML = '<span class="n">'+(i+1)+'.</span><span>'+esc(q)+'</span>';
+    var b = el("button","icon-btn","Copy"); b.type="button";
+    b.onclick = function(){ copyText(q, "Question copied."); };
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+}
+function renderGuides(){
+  var wrap = $("guideList"); wrap.innerHTML = "";
+  GUIDES.forEach(function(g, i){
+    var d = el("div","acc");
+    var btn = el("button","",'<span>'+esc(g.t)+'</span><span class="arr">▾</span>');
+    btn.type = "button";
+    btn.setAttribute("aria-expanded","false");
+    var body = el("div","body", g.b);
+    btn.onclick = function(){
+      var open = d.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    d.appendChild(btn); d.appendChild(body);
+    wrap.appendChild(d);
+  });
+}
+
+/* ================= mock engine ================= */
