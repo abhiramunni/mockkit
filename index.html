@@ -207,3 +207,112 @@ section{margin-bottom:34px}
     <!-- ============ STAGE ============ -->
     <style>
     .stage{background:linear-gradient(160deg,#2e1d12 0%,#241812 58%,#1a0f08 100%);border-radius:26px;color:#f7f2e9;padding:30px 30px 26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+    .stage::before{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:640px;height:260px;background:radial-gradient(50% 100% at 50% 0%,rgba(232,185,90,.28),transparent 70%);pointer-events:none}
+    .stage .eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+    .stage h2{font-size:clamp(26px,4vw,36px);margin:8px 0 6px}
+    .stage .lede{color:#dcc9a8;max-width:640px;font-size:15px}
+    .stage-setup{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 6px}
+    .stage-setup label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c9a878;margin-bottom:6px}
+    .stage-setup select{width:100%;background:#3a281a;color:#fdf8ec;border:1.5px solid #5a4028;border-radius:12px;padding:12px 14px;font-weight:600}
+    .stage-setup select option{background:#2e1d12}
+    .seg{display:flex;background:#3a281a;border:1.5px solid #5a4028;border-radius:12px;padding:4px;gap:4px}
+    .seg button{flex:1;background:transparent;border:none;color:#dcc9a8;font-weight:700;font-size:14px;padding:9px 6px;border-radius:9px}
+    .seg button.on{background:var(--gold);color:#241812}
+    .stage-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+    .stage-actions .btn-primary{background:var(--gold);color:#241812}
+    .stage-actions .btn-primary:hover{background:#f4c96e}
+    .stage-note{font-size:13px;color:#c9a878}
+    /* live stage */
+    .live{display:none;margin-top:22px;border-top:1px solid rgba(247,242,233,.16);padding-top:22px}
+    .live.on{display:block}
+    .live-top{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+    .ring{position:relative;width:104px;height:104px;flex-shrink:0}
+    .ring svg{transform:rotate(-90deg)}
+    .ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .ring .t b{font-size:26px;font-family:Fraunces,serif;line-height:1}
+    .ring .t span{font-size:10.5px;letter-spacing:.12em;color:#c9a878;font-weight:700;text-transform:uppercase}
+    .live-q{flex:1;min-width:260px}
+    .live-q .meta{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+    .live-q h3{font-size:clamp(21px,3vw,28px);line-height:1.25;margin:6px 0 8px}
+    .live-q .hint{font-size:14px;color:#dcc9a8}
+    .live-q .hint b{color:#fdf8ec}
+    .rate-row{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
+    .rate-row .lbl{font-size:13px;font-weight:700;color:#c9a878;margin-right:4px}
+    .star-btn{background:transparent;border:1.5px solid #5a4028;border-radius:12px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .star-btn svg{fill:none;stroke:#e8b95a;stroke-width:1.8}
+    .star-btn:hover{border-color:var(--gold);background:rgba(232,185,90,.12)}
+    .star-btn.picked{background:var(--gold);border-color:var(--gold)}
+    .star-btn.picked svg{fill:#241812;stroke:#241812}
+    .live-nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+    .btn-dark{background:transparent;border:1.5px solid rgba(247,242,233,.4);color:#f7f2e9}
+    .btn-dark:hover{background:rgba(247,242,233,.1)}
+    .live-note{margin-top:14px;font-size:13.5px;color:#c9a878}
+    .live-note b{color:#e8d9bd}
+    /* scorecard */
+    .score{display:none;margin-top:22px;border-top:1px solid rgba(247,242,233,.16);padding-top:22px}
+    .score.on{display:block}
+    .score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+    .score-cell{background:rgba(247,242,233,.07);border:1px solid rgba(247,242,233,.16);border-radius:16px;padding:16px}
+    .score-cell b{font-family:Fraunces,serif;font-size:30px;display:block}
+    .score-cell span{font-size:13px;color:#c9a878;font-weight:600}
+    .score-list{list-style:none;margin-top:6px}
+    .score-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid rgba(247,242,233,.12);font-size:14.5px}
+    .score-list li:last-child{border-bottom:none}
+    .score-list .rq{flex:1}
+    .score-list .rs{font-weight:800;color:var(--gold);white-space:nowrap}
+    .score-list .rs.zero{color:#c9a878}
+    @media(max-width:760px){.stage-setup{grid-template-columns:1fr}.score-grid{grid-template-columns:1fr 1fr}}
+    </style>
+
+    <section id="stageSec" aria-label="Mock interview stage">
+      <div class="stage">
+        <div class="eyebrow">The stage &middot; Mock interview</div>
+        <h2>One mock a day. That is the whole habit.</h2>
+        <p class="lede">Pick a track, answer each question <b>out loud</b> against the clock, then rate yourself honestly. A 4 means "I would hire me for this answer". A 2 means "I rambled". The scorecard tells you what to fix tomorrow.</p>
+
+        <div class="stage-setup">
+          <div>
+            <label for="trackSel">Interview track</label>
+            <select id="trackSel">
+              <option value="fresher">Fresher IT — first job</option>
+              <option value="frontend">Frontend Developer</option>
+              <option value="hr">HR Round</option>
+              <option value="behavioural">Behavioural / STAR Round</option>
+            </select>
+          </div>
+          <div>
+            <label>Questions per mock</label>
+            <div class="seg" id="countSeg" role="group" aria-label="Questions per mock">
+              <button type="button" data-count="3" class="on">3 quick</button>
+              <button type="button" data-count="5">5 full</button>
+            </div>
+          </div>
+          <div>
+            <label>Seconds per answer</label>
+            <div class="seg" id="timeSeg" role="group" aria-label="Seconds per answer">
+              <button type="button" data-secs="30">30s</button>
+              <button type="button" data-secs="60" class="on">60s</button>
+              <button type="button" data-secs="90">90s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button class="btn btn-primary" id="startMockBtn" type="button">Start mock interview</button>
+          <span class="stage-note" id="stageNote">Best score so far: <b style="color:#e8b95a">4.2 / 5</b> &middot; 2 mocks done</span>
+        </div>
+
+        <div class="live" id="liveStage">
+          <div class="live-top">
+            <div class="ring" aria-hidden="true">
+              <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="46" fill="none" stroke="rgba(247,242,233,.18)" stroke-width="7"/><circle id="ringFg" cx="52" cy="52" r="46" fill="none" stroke="#e8b95a" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
+              <div class="t"><b id="ringSecs">60</b><span>seconds</span></div>
+            </div>
+            <div class="live-q">
+              <div class="meta" id="liveMeta">Question 1 of 3 &middot; Fresher IT</div>
+              <h3 id="liveQ">Tell me about yourself.</h3>
+              <p class="hint" id="liveHint"><b>Answer out loud.</b> Start with the present, then the past, then why this role. Aim for 60 seconds, not 5 minutes.</p>
+            </div>
+          </div>
+          <div class="rate-row" aria-label="Rate your answer">
+            <span class="lbl">Rate this answer:</span>
