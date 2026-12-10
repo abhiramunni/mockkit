@@ -27,3 +27,5 @@ Seeded example progress (removable): 9 of 48 questions practised, 2 mock intervi
 - `mockkit-hero.webp`, `mockkit-flatlay.webp` — AI-generated warm-editorial photos
 - `qa-test.js` — headless jsdom QA (86 assertions)
 - `favicon.svg`, `.nojekyll`, `LICENSE` (MIT), `MANIFEST.txt`, `404.html`, `robots.txt`
+
+Published with GitHub Pages from the `main` branch.
