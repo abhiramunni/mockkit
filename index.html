@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MockKit — Interview Prep, Rehearsed Like a Pro</title>
+<meta name="description" content="Rehearse interviews like a pro: timed mock interviews, a 48-question bank with model answers, STAR story builder, interview-day checklist and plain-language guides. No signup — everything stays in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --paper:#f7f2e9; --paper2:#fffdf7; --card:#fffaf0; --ink:#2a1d14; --ink2:#4a3a2a;
+  --muted:#7a6248; --line:#e5d9c3; --line2:#d8c8ab;
+  --bronze:#b07d3c; --bronze-d:#8f6228; --amber:#d9a441; --gold:#e8b95a;
+  --terra:#c05b2e; --terra-d:#9c4520; --sage:#6b7a4f;
+  --dark:#241812; --dark2:#33241a; --cream:#f3e7d3;
+  --shadow:0 10px 30px rgba(42,29,20,.10); --shadow-lg:0 24px 60px rgba(42,29,20,.18);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+a{color:var(--bronze-d)}
+::selection{background:var(--amber);color:var(--ink)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 100% at 50% 0%,#3a2417 0%,#241812 55%,#180f08 100%);color:#f7f2e9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s ease,visibility .6s}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+#intro .mark{width:92px;height:92px;border-radius:50%;border:2px solid rgba(232,185,90,.55);display:flex;align-items:center;justify-content:center;animation:markIn 1s cubic-bezier(.2,.9,.3,1.2) both,glow 2.6s ease-in-out 1s infinite alternate}
+@keyframes markIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(232,185,90,.35)}to{box-shadow:0 0 44px 6px rgba(232,185,90,.28)}}
+#intro .word{font-family:Fraunces,serif;font-size:clamp(44px,9vw,84px);font-weight:800;letter-spacing:.06em;margin-top:26px;animation:rise .8s .25s cubic-bezier(.2,.8,.3,1) both}
+#intro .word span{color:var(--gold)}
+#intro .tag{font-size:clamp(16px,2.6vw,22px);color:#e8d9bd;margin-top:10px;animation:rise .8s .45s cubic-bezier(.2,.8,.3,1) both}
+#intro .sub{font-size:14px;color:#c9a878;margin-top:8px;animation:rise .8s .6s both}
+@keyframes rise{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+#intro .bar{width:min(320px,70vw);height:4px;background:rgba(247,242,233,.18);border-radius:99px;margin-top:38px;overflow:hidden}
+#intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:99px;transition:width .12s linear}
+#intro .skip{margin-top:26px;background:transparent;border:1px solid rgba(247,242,233,.4);color:#f7f2e9;padding:10px 22px;border-radius:99px;font-size:14px;font-weight:600;letter-spacing:.02em}
+#intro .skip:hover{background:rgba(247,242,233,.12)}
+#intro.quick .bar,#intro.quick .skip{display:none}
+
+/* ---------- coach ---------- */
+#coach{position:fixed;inset:0;z-index:190;background:rgba(24,15,8,.72);display:none;align-items:flex-end;justify-content:center;padding:18px}
+#coach.open{display:flex}
+#coach .card{background:var(--paper2);border-radius:22px;max-width:520px;width:100%;padding:28px;box-shadow:var(--shadow-lg);animation:sheetUp .45s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+#coach .step-no{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--terra);text-transform:uppercase}
+#coach h3{font-size:26px;margin:8px 0 8px}
+#coach p{color:var(--ink2);font-size:15px}
+#coach .dots{display:flex;gap:6px;margin:18px 0}
+#coach .dots i{width:26px;height:5px;border-radius:99px;background:var(--line2)}
+#coach .dots i.on{background:var(--terra)}
+#coach .row{display:flex;gap:10px;justify-content:flex-end}
+.btn{border:none;border-radius:99px;padding:12px 22px;font-weight:700;font-size:15px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--terra);color:#fff;box-shadow:0 8px 20px rgba(192,91,46,.35)}
+.btn-primary:hover{background:var(--terra-d)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line2);color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--bronze);color:var(--ink)}
+.btn-bronze{background:var(--bronze);color:#fff}
+.btn-bronze:hover{background:var(--bronze-d)}
+.btn-sm{padding:8px 16px;font-size:13.5px}
+
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:60;background:rgba(247,242,233,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo .lg{width:40px;height:40px;border-radius:12px;background:var(--dark);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo b{font-family:Fraunces,serif;font-size:22px;letter-spacing:.05em}
+.logo small{display:block;font-family:Inter,sans-serif;font-size:9.5px;letter-spacing:.22em;color:var(--muted);font-weight:700}
+.top-meta{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper2);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink2)}
+.chip svg{flex-shrink:0}
+.chip.hot{background:#fbeede;border-color:#ecc9a8;color:#8a4a1d}
+
+/* ---------- hero ---------- */
+.hero{max-width:1180px;margin:0 auto;padding:26px 20px 8px}
+.hero-photo{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow-lg);min-height:340px}
+.hero-photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.2%,-1.5%)}}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(78deg,rgba(24,15,8,.82) 0%,rgba(24,15,8,.55) 42%,rgba(24,15,8,.05) 78%)}
+.hero-copy{position:relative;z-index:2;color:#fdf8ec;padding:44px 40px;max-width:640px}
+.hero-copy .kicker{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.hero-copy h1{font-size:clamp(34px,5.4vw,56px);line-height:1.05;font-weight:800;margin:12px 0 14px}
