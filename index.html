@@ -396,3 +396,105 @@ section{margin-bottom:34px}
       <div class="bank-grid" id="bankGrid"></div>
       <div class="card empty" id="bankEmpty" hidden>No questions match that search. Try a shorter word — “salary”, “team”, “JavaScript”.</div>
       <p class="small muted" style="margin-top:12px"><span id="bankCount">48</span> questions shown &middot; <span id="bankPractised">9</span> practised &middot; <span id="bankStarred">0</span> starred</p>
+    </section>
+
+    <!-- question modal -->
+    <div class="modal" id="qModal" role="dialog" aria-modal="true" aria-label="Question detail">
+      <div class="sheet">
+        <button class="close-x" id="qClose" type="button" aria-label="Close">×</button>
+        <span class="pill" id="qCat">HR classics</span>
+        <h3 id="qTitle"></h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="qTags"></div>
+        <div class="why"><b>Why they ask</b><span id="qWhy"></span></div>
+        <h4>Model outline — answer in this order</h4>
+        <ul id="qOutline"></ul>
+        <h4>Sample answer (make it yours)</h4>
+        <p class="sample" id="qSample"></p>
+        <div class="actions">
+          <button class="btn btn-bronze" id="qStarBtn" type="button">Star this question</button>
+          <button class="btn btn-primary" id="qPractisedBtn" type="button">Mark practised</button>
+          <button class="btn btn-ghost" id="qCopyBtn" type="button">Copy question</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ STORIES + DAY ============ -->
+    <style>
+    .split{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+    .panel{padding:22px}
+    .panel h3{font-size:21px;margin-bottom:4px}
+    .panel .sub{font-size:14px;color:var(--muted);margin-bottom:14px}
+    .story{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:var(--card)}
+    .story .st-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .story h4{font-size:16px;font-family:Fraunces,serif}
+    .story p{font-size:13.5px;color:var(--ink2);margin-top:4px}
+    .story p b{color:var(--terra);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+    .icon-btn{background:transparent;border:1px solid var(--line2);border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+    .icon-btn:hover{border-color:var(--terra);color:var(--terra)}
+    .story-form{display:grid;gap:8px;margin-top:6px}
+    .story-form input,.story-form textarea{border:1.5px solid var(--line2);border-radius:11px;padding:10px 12px;background:#fff;width:100%}
+    .story-form textarea{min-height:56px;resize:vertical}
+    .story-form .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .check-list{list-style:none}
+    .check-list li{display:flex;gap:11px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+    .check-list li:last-child{border-bottom:none}
+    .check-list .box{flex-shrink:0;width:23px;height:23px;border-radius:7px;border:2px solid var(--line2);background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .check-list li.done .box{background:var(--terra);border-color:var(--terra)}
+    .check-list li.done .box svg{opacity:1}
+    .check-list .box svg{opacity:0}
+    .check-list li.done span{color:var(--muted);text-decoration:line-through}
+    .check-list span{font-size:14.5px}
+    .ring-wrap{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+    .ring-wrap .big{font-family:Fraunces,serif;font-size:26px}
+    .ask-list{list-style:none}
+    .ask-list li{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14.5px;align-items:flex-start}
+    .ask-list li:last-child{border-bottom:none}
+    .ask-list .n{font-family:Fraunces,serif;font-weight:800;color:var(--bronze-d);flex-shrink:0}
+    .ask-list button{margin-left:auto;flex-shrink:0}
+    .salary-card{background:linear-gradient(140deg,#fbeede,#fdf6e7);border:1px solid #ecc9a8;border-radius:14px;padding:16px;margin-top:14px}
+    .salary-card h4{font-family:Fraunces,serif;font-size:17px;margin-bottom:6px}
+    .salary-card p{font-size:14px;color:var(--ink2)}
+    .salary-card .script{font-style:italic;background:#fff;border-radius:10px;padding:11px 13px;margin-top:10px;font-size:14px;border:1px solid #ecd9b8}
+    @media(max-width:900px){.split{grid-template-columns:1fr}}
+    /* progress */
+    .prog{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .prog .stat b{font-size:26px}
+    .dots7{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+    .dots7 .d{width:40px;text-align:center}
+    .dots7 .d i{display:block;width:34px;height:34px;margin:0 auto 5px;border-radius:50%;border:2px solid var(--line2);background:#fff}
+    .dots7 .d.on i{background:var(--terra);border-color:var(--terra)}
+    .dots7 .d span{font-size:11.5px;font-weight:700;color:var(--muted)}
+    .dots7 .d.on span{color:var(--ink)}
+    @media(max-width:760px){.prog{grid-template-columns:1fr 1fr}}
+    /* guides */
+    .acc{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--paper2);overflow:hidden}
+    .acc>button{width:100%;background:none;border:none;text-align:left;padding:17px 19px;font-size:16.5px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--ink)}
+    .acc>button .arr{transition:transform .25s;color:var(--bronze-d);font-size:20px;flex-shrink:0}
+    .acc.open>button .arr{transform:rotate(180deg)}
+    .acc .body{display:none;padding:0 19px 18px;font-size:15px;color:var(--ink2)}
+    .acc.open .body{display:block}
+    .acc .body p{margin-bottom:8px}
+    .acc .body ul{padding-left:20px}
+    .acc .body li{margin-bottom:4px}
+    /* photo band */
+    .band{position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow-lg);min-height:280px;margin-bottom:34px}
+    .band img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:kenburns 30s ease-in-out infinite alternate}
+    .band::after{content:"";position:absolute;inset:0;background:linear-gradient(80deg,rgba(24,15,8,.8),rgba(24,15,8,.25) 60%,transparent)}
+    .band .txt{position:relative;z-index:2;color:#fdf8ec;padding:38px;max-width:560px}
+    .band h2{font-size:clamp(24px,3.6vw,34px);line-height:1.15}
+    .band p{color:#efe3cb;margin-top:10px;font-size:15px}
+    /* settings / footer */
+    .foot-card{padding:22px}
+    .foot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .foot-grid label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+    .foot-grid select{width:100%;border:1.5px solid var(--line2);border-radius:11px;padding:11px 13px;background:#fff;font-weight:600}
+    .foot-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    footer.site{max-width:1180px;margin:0 auto;padding:0 20px 44px;text-align:center;color:var(--muted);font-size:13.5px}
+    footer.site b{color:var(--ink2)}
+    #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:220;background:var(--dark);color:#f7f2e9;padding:13px 22px;border-radius:99px;font-size:14.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transition:all .35s cubic-bezier(.2,.9,.3,1.1);pointer-events:none;max-width:90vw;text-align:center}
+    #toast.show{transform:translate(-50%,0);opacity:1}
+    </style>
+
+    <section id="prepSec" aria-label="Stories and interview day">
+      <div class="sec-head"><span class="n">03</span><h2>Your stories &amp; the big day</h2></div>
+      <p class="sec-sub">Interviewers remember stories, not adjectives. Build two or three STAR stories from your real life — then run the interview-day checklist the night before.</p>
