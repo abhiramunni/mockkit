@@ -1154,3 +1154,110 @@ function syncSegs(){
 }
 
 /* ================= settings / data ================= */
+$("setSecs").addEventListener("change", function(){ state.settings.secs = Number(this.value); syncSegs(); saveState(); });
+$("setCount").addEventListener("change", function(){ state.settings.count = Number(this.value); syncSegs(); saveState(); });
+$("copySummaryBtn").onclick = function(){
+  var p = practisedCount();
+  var lines = [
+    "MockKit — my interview prep summary",
+    "Questions practised: " + p + " of 48",
+    "Mock interviews done: " + state.mocks.length,
+    "Best mock score: " + fmtAvg(bestScore()) + " / 5",
+    "Average mock score: " + fmtAvg(avgScore()) + " / 5",
+    "Practice streak: " + state.streak + " days",
+    "STAR stories saved: " + state.stories.length,
+    "Checklist: " + CHECKLIST.filter(function(c){ return state.check[c.id]; }).length + " of " + CHECKLIST.length + " done"
+  ];
+  copyText(lines.join("\n"), "Summary copied.");
+};
+var eraseArmed = false;
+$("eraseBtn").onclick = function(){
+  if(!eraseArmed){ eraseArmed = true; this.textContent = "Tap again to erase everything"; setTimeout(function(){ eraseArmed=false; $("eraseBtn").textContent="Erase everything"; }, 4000); return; }
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = seedState(); state.samples = false; state.seen = true; state.coachDone = true;
+  state.practised = {}; state.starred = {}; state.stories = []; state.check = {}; state.mocks = []; state.week = [false,false,false,false,false,false,false]; state.streak = 0;
+  saveState();
+  eraseArmed = false; this.textContent = "Erase everything";
+  renderAll(); toast("Everything erased. Fresh start.");
+};
+$("removeSamplesBtn").onclick = function(){
+  state.practised = {}; state.starred = {}; state.stories = []; state.check = {}; state.mocks = [];
+  state.week = [false,false,false,false,false,false,false]; state.streak = 0; state.samples = false;
+  saveState(); renderAll();
+  toast("Sample data removed — your own entries were kept.");
+};
+$("howBtn").onclick = function(){ coachStep = 0; showCoach(); };
+$("settingsBtn").onclick = function(){ try{ $("settingsSec").scrollIntoView({behavior:"smooth"}); }catch(e){} };
+
+/* ================= intro + coach ================= */
+var COACH_STEPS = [
+  {t:"Run a mock interview first", x:"Pick a track, answer out loud against the clock, then rate yourself. That is the whole habit — one mock a day beats ten hours of reading about interviews."},
+  {t:"Work the question bank", x:"48 real questions with why they ask, a model outline and a sample answer. Star the ones that scare you; mark them practised when you can answer without notes."},
+  {t:"Build two STAR stories", x:"One good story answers five questions. Write yours in Situation, Task, Action, Result — then read them out loud once the night before the interview."}
+];
+var coachStep = 0;
+function showCoach(){
+  $("coachNo").textContent = "Step " + (coachStep+1) + " of 3";
+  $("coachTitle").textContent = COACH_STEPS[coachStep].t;
+  $("coachText").textContent = COACH_STEPS[coachStep].x;
+  document.querySelectorAll("#coach .dots i").forEach(function(d, i){ d.classList.toggle("on", i<=coachStep); });
+  $("coachNext").textContent = coachStep===2 ? "Start practising" : "Next";
+  $("coach").classList.add("open");
+}
+function hideCoach(){ $("coach").classList.remove("open"); state.coachDone = true; saveState(); }
+$("coachNext").onclick = function(){ if(coachStep<2){ coachStep++; showCoach(); } else hideCoach(); };
+$("coachSkip").onclick = hideCoach;
+var introTimer = null, introStart = 0;
+function runIntro(quick){
+  var intro = $("intro");
+  if(quick){
+    intro.classList.add("quick");
+    introStart = Date.now();
+    introTimer = setTimeout(function(){ intro.classList.add("gone"); if(!state.coachDone) showCoach(); }, 1000);
+    return;
+  }
+  introStart = Date.now();
+  var dur = 4000, last = 0;
+  (function step(){
+    var p = Math.min(1, (Date.now()-introStart)/dur);
+    $("introBar").style.width = Math.round(p*100)+"%";
+    if(p<1){ introTimer = setTimeout(step, 100); }
+    else { intro.classList.add("gone"); try{ localStorage.setItem("mockkit_seen","1"); }catch(e){} if(!state.coachDone) showCoach(); }
+  })();
+}
+$("introSkip").onclick = function(){
+  clearTimeout(introTimer);
+  $("intro").classList.add("gone");
+  try{ localStorage.setItem("mockkit_seen","1"); }catch(e){}
+  if(!state.coachDone) showCoach();
+};
+$("intro").addEventListener("click", function(e){ if(e.target===$("intro")) $("introSkip").click(); });
+
+/* ================= boot ================= */
+function renderAll(){
+  renderStats(); renderChips(); renderBank(); renderStories(); renderChecklist(); renderAsk(); renderGuides(); syncSegs();
+}
+function boot(){
+  var d = new Date();
+  var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  $("dateChip").textContent = days[d.getDay()]+", "+d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear();
+  renderAll();
+  var seen = false;
+  try{ seen = !!localStorage.getItem("mockkit_seen"); }catch(e){}
+  runIntro(seen || state.seen);
+}
+boot();
+/* test hooks (used by qa-test.js only) */
+window.MOCKKIT = {
+  state:function(){ return state; },
+  QUESTIONS:QUESTIONS, CHECKLIST:CHECKLIST,
+  startMock:startMock, rateCurrent:rateCurrent, tickTimer:tickTimer, finishMock:finishMock, advanceMock:advanceMock,
+  mock:function(){ return mock; },
+  openQuestion:openQuestion, closeQuestion:closeQuestion,
+  pickQuestions:pickQuestions, practisedCount:practisedCount,
+  renderAll:renderAll, skipIntro:function(){ $("introSkip").click(); }
+};
+</script>
+</body>
+</html>
