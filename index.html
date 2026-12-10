@@ -395,8 +395,7 @@ section{margin-bottom:34px}
       <div style="height:14px"></div>
       <div class="bank-grid" id="bankGrid"></div>
       <div class="card empty" id="bankEmpty" hidden>No questions match that search. Try a shorter word — “salary”, “team”, “JavaScript”.</div>
-      <p class="small muted" style="margin-top:12px"><span id="bankCount">48</span> questions shown &middot; <span id="bankPractised">9</span> practised &middot; <span id="bankStarred">0</span> starred</p>
-    </section>
+      <p class="small muted" style="margin-top:12px"><span id="bankCount">48</span> questions shown &middot; <span id="bankPractised">9</span> practised &middot; <span id="bankStarred">0</span> starred</p>    </section>
 
     <!-- question modal -->
     <div class="modal" id="qModal" role="dialog" aria-modal="true" aria-label="Question detail">
@@ -497,4 +496,122 @@ section{margin-bottom:34px}
 
     <section id="prepSec" aria-label="Stories and interview day">
       <div class="sec-head"><span class="n">03</span><h2>Your stories &amp; the big day</h2></div>
-      <p class="sec-sub">Interviewers remember stories, not adjectives. Build two or three STAR stories from your real life — then run the interview-day checklist the night before.</p>
+      <p class="sec-sub">Interviewers remember stories, not adjectives. Build two or three STAR stories from your real life — then run the interview-day checklist the night before.</p>      <div class="split">
+        <div class="card panel">
+          <h3>My STAR stories</h3>
+          <p class="sub">Situation &rarr; Task &rarr; Action &rarr; Result. One story can answer five different questions.</p>
+          <div id="storyList"></div>
+          <form class="story-form" id="storyForm">
+            <input id="sfTitle" type="text" placeholder="Story title — e.g. “The fest website crashed at 9 AM”" maxlength="80" required>
+            <div class="grid2">
+              <input id="sfS" type="text" placeholder="Situation — what was happening?" maxlength="140">
+              <input id="sfT" type="text" placeholder="Task — what was your job?" maxlength="140">
+            </div>
+            <div class="grid2">
+              <input id="sfA" type="text" placeholder="Action — what did YOU do?" maxlength="140">
+              <input id="sfR" type="text" placeholder="Result — what changed? Add a number." maxlength="140">
+            </div>
+            <div><button class="btn btn-bronze" type="submit" id="storyAddBtn">Add story</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="storyCancelEdit" hidden>Cancel edit</button></div>
+          </form>
+          <p class="small muted" style="margin-top:10px"><span id="storyCount">2</span> of 6 stories saved. Tap a story's Edit to change it.</p>
+        </div>
+
+        <div class="card panel">
+          <div class="ring-wrap">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#e5d9c3" stroke-width="7"/><circle id="checkRing" cx="32" cy="32" r="26" fill="none" stroke="#c05b2e" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="114.4" transform="rotate(-90 32 32)"/></svg>
+            <div><div class="big" id="checkCount">3 of 10 done</div><div class="small muted">Interview-day checklist — do it the night before.</div></div>
+          </div>
+          <ul class="check-list" id="checkList"></ul>
+          <div class="salary-card">
+            <h4>Talking salary, without underselling yourself</h4>
+            <p>Never give a number first if you can avoid it. Ask for the range, then anchor to the top of it with a reason. Freshers in Bengaluru: know the range before you walk in.</p>
+            <p class="script">“I am focused on the role and the learning, and I am flexible — could you share the budgeted range for this role so I can answer fairly?”</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="askSec" aria-label="Questions to ask them">
+      <div class="card panel">
+        <h3>Questions to ask them</h3>
+        <p class="sub">“Do you have any questions for us?” is itself a test. Asking nothing says you do not care. Pick two before every interview.</p>
+        <ul class="ask-list" id="askList"></ul>
+      </div>
+    </section>
+
+    <section id="progSec" aria-label="Your progress">
+      <div class="sec-head"><span class="n">04</span><h2>Your progress</h2></div>
+      <p class="sec-sub">Small, daily, honest. A mock a day for a week is worth more than a weekend of reading.</p>
+      <div class="prog">
+        <div class="stat"><b id="progPractised">9<span class="u"> / 48</span></b><span>questions practised</span></div>
+        <div class="stat"><b id="progMocks">2</b><span>mock interviews done</span></div>
+        <div class="stat"><b id="progAvg">4.0<span class="u"> / 5</span></b><span>average mock rating</span></div>
+        <div class="stat"><b id="progStreak">5<span class="u"> days</span></b><span>practice streak — keep it alive today</span></div>
+      </div>
+      <div class="card panel" style="margin-top:12px">
+        <h3 style="font-size:18px">This week</h3>
+        <p class="sub">A filled dot is a day you practised — even one question counts.</p>
+        <div class="dots7" id="weekDots"></div>
+      </div>
+    </section>
+
+    <section id="guidesSec" aria-label="Guides">
+      <div class="sec-head"><span class="n">05</span><h2>Six guides, in plain words</h2></div>
+      <p class="sec-sub">No jargon. Read one before your next mock.</p>
+      <div id="guideList"></div>
+    </section>
+
+    <div class="band">
+      <img src="mockkit-flatlay.webp" alt="A desk laid out for interview prep: resume, notebook of interview notes, glasses, clock and coffee" onerror="this.style.display='none'">
+      <div class="txt">
+        <h2>Preparation is just respect — for the job, and for yourself.</h2>
+        <p>The night before: lay out the outfit, print the resume, read your two STAR stories once, sleep seven hours. The morning is for arriving early, not for cramming.</p>
+      </div>
+    </div>
+
+    <section id="settingsSec" aria-label="Settings and data">
+      <div class="card panel foot-card">
+        <h3>Settings &amp; your data</h3>
+        <p class="sub">Everything is saved only in this browser. No account, no uploads.</p>
+        <div class="foot-grid">
+          <div>
+            <label for="setSecs">Default seconds per answer</label>
+            <select id="setSecs"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select>
+          </div>
+          <div>
+            <label for="setCount">Default questions per mock</label>
+            <select id="setCount"><option value="3" selected>3 questions</option><option value="5">5 questions</option></select>
+          </div>
+        </div>
+        <div class="foot-actions">
+          <button class="btn btn-bronze" id="copySummaryBtn" type="button">Copy my summary</button>
+          <button class="btn btn-ghost" id="removeSamplesBtn" type="button">Remove sample data</button>
+          <button class="btn btn-ghost" id="eraseBtn" type="button">Erase everything</button>
+        </div>
+        <p class="small muted" style="margin-top:12px">“Remove sample data” keeps your own questions, stories and checklists and clears only the seeded examples. “Erase everything” resets MockKit to a blank slate — tap twice to confirm.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <p><b>MockKit</b> — Interview prep, rehearsed like a pro. Built as a single file; your data never leaves this browser.</p>
+  <p style="margin-top:6px">Hiring figures shown are as reported on 10 Dec 2026. Salary guidance is general information, not financial advice. Verify every deadline on the official notification.</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ================= DATA ================= */
+var CATS = {
+  intro: "Introduce yourself",
+  hr: "HR classics",
+  behavioural: "Behavioural / STAR",
+  frontend: "Frontend & web",
+  tech: "CS & general tech",
+  tricky: "Tricky & closing"
+};
+var QUESTIONS = [
+/* ---- intro ---- */
+{id:"i1",cat:"intro",diff:"Easy",q:"Tell me about yourself.",why:"They want a 60-second story, not your life history. This is the first impression — it sets the tone for everything after.",outline:["Present: what you do now (studying, building, learning).","Past: one or two things that led here.","Future: why this role is the natural next step."],sample:"I am a final-year IT student in Bengaluru. Over the last year I built and shipped small web apps — a salary calculator and a job tracker — which taught me how real users break things. I am looking for a fresher developer role where I can learn from a team and ship real work."},
