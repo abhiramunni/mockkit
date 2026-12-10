@@ -1004,3 +1004,153 @@ function renderGuides(){
 }
 
 /* ================= mock engine ================= */
+var mock = {active:false, track:"fresher", count:3, secs:60, qs:[], idx:0, ratings:[], remaining:60, timer:null};
+function pickQuestions(track, count){
+  var t = TRACKS[track] || TRACKS.fresher;
+  var used = {}, out = [];
+  var perCat = {};
+  t.cats.forEach(function(c){ perCat[c] = QUESTIONS.filter(function(q){ return q.cat===c; }); });
+  var ci = 0;
+  while(out.length < count){
+    var cat = t.cats[ci % t.cats.length];
+    var pool = perCat[cat];
+    var next = null;
+    for(var i=0;i<pool.length;i++){ if(!used[pool[i].id]){ next = pool[i]; break; } }
+    if(next){ used[next.id]=true; out.push(next); }
+    ci++;
+    if(ci > 40) break;
+  }
+  return out;
+}
+function startMock(){
+  var track = $("trackSel").value;
+  var count = state.settings.count;
+  var secs = state.settings.secs;
+  mock = {active:true, track:track, count:count, secs:secs, qs:pickQuestions(track, count), idx:0, ratings:[], remaining:secs, timer:null};
+  $("scoreCard").classList.remove("on");
+  $("liveStage").classList.add("on");
+  $("startMockBtn").textContent = "Restart mock";
+  showQuestion();
+  startTimer();
+  try{ $("stageSec").scrollIntoView({behavior:"smooth"}); }catch(e){}
+}
+function showQuestion(){
+  var q = mock.qs[mock.idx];
+  var t = TRACKS[mock.track];
+  $("liveMeta").textContent = "Question " + (mock.idx+1) + " of " + mock.qs.length + " · " + t.label;
+  $("liveQ").textContent = q.q;
+  $("liveHint").innerHTML = "<b>Answer out loud.</b> " + esc(hintFor(q));
+  mock.remaining = mock.secs;
+  updateRing();
+  document.querySelectorAll(".star-btn").forEach(function(b){ b.classList.remove("picked"); });
+}
+function hintFor(q){
+  if(q.cat==="intro") return "Start with the present, then the past, then why this role. Aim for 60 seconds, not 5 minutes.";
+  if(q.cat==="behavioural") return "Use STAR: Situation, Task, Action, Result — with a number in the result if you can.";
+  if(q.cat==="tricky") return "Think out loud. They are watching how you reason, not hunting for one right answer.";
+  if(q.cat==="frontend" || q.cat==="tech") return "Define it in one line, then give the smallest example. Plain words beat jargon.";
+  return "Be specific and honest — one real example beats three general claims.";
+}
+function updateRing(){
+  $("ringSecs").textContent = mock.remaining;
+  var frac = mock.remaining / mock.secs;
+  $("ringFg").setAttribute("stroke-dashoffset", String(Math.round(289*(1-frac))));
+}
+function startTimer(){
+  stopTimer();
+  mock.timer = setInterval(function(){ tickTimer(); }, 1000);
+}
+function stopTimer(){ if(mock.timer){ clearInterval(mock.timer); mock.timer = null; } }
+function tickTimer(){
+  if(!mock.active) return;
+  mock.remaining--;
+  if(mock.remaining <= 0){
+    mock.ratings[mock.idx] = null;
+    advanceMock(true);
+  } else {
+    updateRing();
+  }
+}
+function rateCurrent(stars){
+  if(!mock.active) return;
+  var idx = mock.idx;
+  mock.ratings[idx] = stars;
+  document.querySelectorAll(".star-btn").forEach(function(b){
+    b.classList.toggle("picked", Number(b.getAttribute("data-stars"))===stars);
+  });
+  setTimeout(function(){ if(mock.active && mock.idx===idx) advanceMock(false); }, 350);
+}
+function advanceMock(timedOut){
+  if(!mock.active) return;
+  stopTimer();
+  if(timedOut) toast("Time ran out — marked unanswered, moving on.");
+  mock.idx++;
+  if(mock.idx >= mock.qs.length){ finishMock(); return; }
+  showQuestion();
+  startTimer();
+}
+function finishMock(){
+  mock.active = false;
+  stopTimer();
+  var rated = mock.ratings.filter(function(r){ return r!==null && r!==undefined; });
+  var avg = rated.length ? Math.round((rated.reduce(function(a,b){ return a+b; },0)/rated.length)*10)/10 : 0;
+  var t = TRACKS[mock.track];
+  var session = {track:t.label, avg:avg, date:todayStr()};
+  state.mocks.push(session);
+  mock.qs.forEach(function(q){ state.practised[q.id] = true; });
+  touchPractice();
+  saveState();
+  $("liveStage").classList.remove("on");
+  $("startMockBtn").textContent = "Start mock interview";
+  var verdict;
+  if(avg >= 4.5) verdict = "Outstanding — that is hire-me territory. Keep the streak alive and try a harder track tomorrow.";
+  else if(avg >= 4) verdict = "Strong. One or two answers wobbled — review them in the bank below and re-run this track tomorrow.";
+  else if(avg >= 3) verdict = "A solid start. The answers below with 2 stars or less are your homework — read their model outlines out loud.";
+  else verdict = "Every strong interviewer started here. Review the low-rated answers in the bank, then run the same track again — you will feel the difference.";
+  $("scoreTitle").textContent = "Mock complete — " + t.label + ".";
+  $("scoreVerdict").textContent = verdict;
+  $("scoreAvg").textContent = fmtAvg(avg);
+  $("scoreBest").textContent = fmtAvg(bestScore());
+  $("scoreTotal").textContent = state.mocks.length;
+  var ul = $("scoreList"); ul.innerHTML = "";
+  mock.qs.forEach(function(q, i){
+    var r = mock.ratings[i];
+    var li = el("li");
+    li.innerHTML = '<span class="rq">'+esc(q.q)+'</span><span class="rs'+(r===null||r===undefined?" zero":"")+'">'+(r===null||r===undefined?"No answer":r+" / 5")+'</span>';
+    ul.appendChild(li);
+  });
+  $("scoreCard").classList.add("on");
+  renderStats(); renderBank();
+  try{ $("scoreCard").scrollIntoView({behavior:"smooth"}); }catch(e){}
+  toast("Mock saved. Best score: " + fmtAvg(bestScore()) + " / 5.");
+}
+$("startMockBtn").onclick = startMock;
+$("heroMockBtn").onclick = function(){ try{ $("stageSec").scrollIntoView({behavior:"smooth"}); }catch(e){} startMock(); };
+$("heroBankBtn").onclick = function(){ try{ $("bankSec").scrollIntoView({behavior:"smooth"}); }catch(e){} };
+document.querySelectorAll(".star-btn").forEach(function(b){
+  b.addEventListener("click", function(){ rateCurrent(Number(b.getAttribute("data-stars"))); });
+});
+$("skipQBtn").onclick = function(){ if(mock.active){ mock.ratings[mock.idx]=null; advanceMock(false); } };
+$("endMockBtn").onclick = function(){ if(mock.active){ mock.idx = mock.qs.length; finishMock(); } };
+$("againBtn").onclick = function(){ $("scoreCard").classList.remove("on"); startMock(); };
+$("reviewBankBtn").onclick = function(){ closeQuestion(); try{ $("bankSec").scrollIntoView({behavior:"smooth"}); }catch(e){} };
+/* segmented controls */
+function segWire(id, attr, apply){
+  var seg = $(id);
+  seg.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    seg.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    apply(Number(b.getAttribute(attr)));
+  });
+}
+segWire("countSeg","data-count",function(v){ state.settings.count = v; $("setCount").value = String(v); saveState(); });
+segWire("timeSeg","data-secs",function(v){ state.settings.secs = v; $("setSecs").value = String(v); saveState(); });
+function syncSegs(){
+  document.querySelectorAll("#countSeg button").forEach(function(b){ b.classList.toggle("on", Number(b.getAttribute("data-count"))===state.settings.count); });
+  document.querySelectorAll("#timeSeg button").forEach(function(b){ b.classList.toggle("on", Number(b.getAttribute("data-secs"))===state.settings.secs); });
+  $("setSecs").value = String(state.settings.secs);
+  $("setCount").value = String(state.settings.count);
+}
+
+/* ================= settings / data ================= */
