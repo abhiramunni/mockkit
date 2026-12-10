@@ -697,3 +697,149 @@ var GUIDES = [
 {t:"Body language that says “hire me”",b:"<p>Interviewers decide a lot before you finish your first sentence. Sit up, make eye contact when you listen, smile when you greet them, and keep your hands still on the table — not in your pockets, not fidgeting.</p><ul><li>Speak slowly. Nervous people rush; calm people pause.</li><li>Nod while the interviewer talks — it shows you are listening.</li><li>If you need a second to think, say “That is a good question — let me think for a moment.” It is strong, not weak.</li></ul>"},
 {t:"If you do not know the answer",b:"<p>Guessing and bluffing is the worst option — interviewers can tell, and it costs trust. Say so plainly, then show how you would find out.</p><p>Try: “I have not worked with that directly, but here is how I would approach it…” Then reason out loud. A clear thought process is often worth more than the right answer.</p>"},
 {t:"The follow-up email that actually gets read",b:"<p>Send it the same evening, within a few hours. Three short parts: thank them, mention one specific thing from the conversation, and restate your interest in one line.</p><p>Example: “Thank you for your time today. I enjoyed discussing how your team handles onboarding for freshers. I am excited about the role and look forward to the next steps.” Short, specific, human.</p>"}
+];
+var TRACKS = {
+  fresher:{label:"Fresher IT",cats:["intro","hr","behavioural","tech","tricky"]},
+  frontend:{label:"Frontend Developer",cats:["intro","frontend","tech","behavioural","tricky"]},
+  hr:{label:"HR Round",cats:["intro","hr","behavioural","tricky"]},
+  behavioural:{label:"Behavioural / STAR Round",cats:["behavioural","intro","hr","tricky"]}
+};
+var WEEK_DAYS = ["Fri","Sat","Sun","Mon","Tue","Wed","Thu"];
+function seedState(){
+  var practised = {};
+  ["i1","i2","h1","b1","b2","f1","f2","t1","k1"].forEach(function(id){practised[id]=true;});
+  var starred = {};
+  var check = {};
+  ["c1","c2","c3"].forEach(function(id){check[id]=true;});
+  return {
+    v:1, samples:true, seen:false, coachDone:false,
+    practised:practised, starred:starred,
+    stories:[
+      {id:"s1",title:"The fest website crashed at 9 AM",s:"College fest site went down an hour before registrations opened.",t:"I had deployed it — getting it back up was my job.",a:"Checked the logs, found a bad config in the last deploy, rolled it back and tested payments.",r:"Back in 25 minutes; 1,200 registrations that day."},
+      {id:"s2",title:"Led a 4-member hackathon team",s:"48-hour hackathon, four of us, one dashboard to build.",t:"I owned the frontend and the final demo.",a:"Split the work into half-day pieces, paired with a stuck teammate for two evenings.",r:"Shipped on time; won best visualisation."}
+    ],
+    check:check,
+    mocks:[
+      {track:"HR Round",avg:3.8,date:"2026-12-08"},
+      {track:"Frontend Developer",avg:4.2,date:"2026-12-09"}
+    ],
+    week:[false,false,true,true,true,true,true],
+    streak:5, lastPractice:"2026-12-10",
+    settings:{secs:60,count:3}
+  };
+}
+var KEY = "mockkit_v1";
+var state = null;
+function loadState(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.v===1) return s; }
+  }catch(e){}
+  return seedState();
+}
+function saveState(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+state = loadState();
+</script>
+<script>
+"use strict";
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html !== undefined) e.innerHTML = html; return e; }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 2600); }
+function qById(id){ for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) return QUESTIONS[i]; return null; }
+function practisedCount(){ var n=0; for(var i=0;i<QUESTIONS.length;i++) if(state.practised[QUESTIONS[i].id]) n++; return n; }
+function starredCount(){ var n=0; for(var k in state.starred) if(state.starred[k]) n++; return n; }
+function bestScore(){ var b=0; state.mocks.forEach(function(m){ if(m.avg>b) b=m.avg; }); return b; }
+function avgScore(){ if(!state.mocks.length) return 0; var s=0; state.mocks.forEach(function(m){ s+=m.avg; }); return Math.round((s/state.mocks.length)*10)/10; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function touchPractice(){
+  var t = todayStr();
+  if(state.lastPractice !== t){
+    state.lastPractice = t;
+    state.week.push(true); state.week = state.week.slice(-7);
+    state.streak = (state.streak||0) + 1;
+  }
+  saveState();
+}
+function fmtAvg(v){ return (Math.round(v*10)/10).toFixed(1); }
+
+/* ================= stats / progress ================= */
+function renderStats(){
+  var p = practisedCount();
+  $("statPractised").innerHTML = p + '<span class="u"> / 48</span>';
+  $("statMocks").textContent = state.mocks.length;
+  $("statBest").innerHTML = fmtAvg(bestScore()) + '<span class="u"> / 5</span>';
+  $("streakChip").textContent = state.streak + "-day streak";
+  $("stageNote").innerHTML = 'Best score so far: <b style="color:#e8b95a">' + fmtAvg(bestScore()) + ' / 5</b> &middot; ' + state.mocks.length + ' mock' + (state.mocks.length===1?"":"s") + ' done';
+  $("progPractised").innerHTML = p + '<span class="u"> / 48</span>';
+  $("progMocks").textContent = state.mocks.length;
+  $("progAvg").innerHTML = fmtAvg(avgScore()) + '<span class="u"> / 5</span>';
+  $("progStreak").innerHTML = state.streak + '<span class="u"> days</span>';
+  var wd = $("weekDots"); wd.innerHTML = "";
+  var todayIdx = 6;
+  for(var i=0;i<7;i++){
+    var d = el("div","d"+(state.week[i]?" on":""), '<i></i><span>'+WEEK_DAYS[i]+'</span>');
+    if(i===todayIdx) d.querySelector("span").textContent = WEEK_DAYS[i]+" • today";
+    wd.appendChild(d);
+  }
+}
+
+/* ================= bank ================= */
+var bankCat = "all", bankQuery = "", bankStarredOnly = false;
+function renderChips(){
+  var c = $("catChips"); c.innerHTML = "";
+  var all = el("button","chip-btn"+(bankCat==="all"?" on":""),"All 48"); all.type="button";
+  all.onclick = function(){ bankCat="all"; renderChips(); renderBank(); };
+  c.appendChild(all);
+  Object.keys(CATS).forEach(function(k){
+    var n = QUESTIONS.filter(function(q){ return q.cat===k; }).length;
+    var b = el("button","chip-btn"+(bankCat===k?" on":""),CATS[k]+" · "+n); b.type="button";
+    b.onclick = function(){ bankCat=k; renderChips(); renderBank(); };
+    c.appendChild(b);
+  });
+}
+function bankFiltered(){
+  var q = bankQuery.trim().toLowerCase();
+  return QUESTIONS.filter(function(item){
+    if(bankCat!=="all" && item.cat!==bankCat) return false;
+    if(bankStarredOnly && !state.starred[item.id]) return false;
+    if(q && (item.q+" "+CATS[item.cat]+" "+item.why+" "+item.sample).toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  });
+}
+function renderBank(){
+  var list = bankFiltered();
+  var g = $("bankGrid"); g.innerHTML = "";
+  $("bankEmpty").hidden = list.length>0;
+  list.forEach(function(item){
+    var card = el("button","qcard");
+    card.type = "button";
+    card.setAttribute("data-qid", item.id);
+    var diffCls = item.diff==="Easy"?"easy":(item.diff==="Medium"?"med":"hard");
+    card.innerHTML =
+      '<span class="top"><span class="cat">'+esc(CATS[item.cat])+'</span><span class="pill '+diffCls+'">'+esc(item.diff)+'</span></span>' +
+      '<h3>'+esc(item.q)+'</h3>' +
+      '<span class="foot">' +
+        (state.practised[item.id] ? '<span class="done-tag">Practised</span>' : '<span class="muted small">Not practised yet</span>') +
+        (state.starred[item.id] ? '<span class="star-tag">Starred</span>' : '') +
+        '<span class="muted small" style="margin-left:auto">Tap for model answer</span>' +
+      '</span>';
+    card.onclick = function(){ openQuestion(item.id); };
+    g.appendChild(card);
+  });
+  $("bankCount").textContent = list.length;
+  $("bankPractised").textContent = practisedCount();
+  $("bankStarred").textContent = starredCount();
+}
+
+/* ================= question modal ================= */
+var currentQ = null;
+function openQuestion(id){
+  var q = qById(id); if(!q) return;
+  currentQ = q;
+  $("qCat").textContent = CATS[q.cat];
+  $("qTitle").textContent = q.q;
+  var diffCls = q.diff==="Easy"?"easy":(q.diff==="Medium"?"med":"hard");
