@@ -316,3 +316,83 @@ section{margin-bottom:34px}
           </div>
           <div class="rate-row" aria-label="Rate your answer">
             <span class="lbl">Rate this answer:</span>
+            <button class="star-btn" type="button" data-stars="1" aria-label="1 star"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
+            <button class="star-btn" type="button" data-stars="2" aria-label="2 stars"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
+            <button class="star-btn" type="button" data-stars="3" aria-label="3 stars"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
+            <button class="star-btn" type="button" data-stars="4" aria-label="4 stars"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
+            <button class="star-btn" type="button" data-stars="5" aria-label="5 stars"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
+            <span class="small" style="color:#c9a878">Rating moves to the next question.</span>
+          </div>
+          <div class="live-nav">
+            <button class="btn btn-dark btn-sm" id="skipQBtn" type="button">Skip this question</button>
+            <button class="btn btn-dark btn-sm" id="endMockBtn" type="button">End mock now</button>
+          </div>
+          <p class="live-note" id="liveNote">Tip: if the clock runs out, the question is marked unanswered and we move on — just like a real interviewer would.</p>
+        </div>
+
+        <div class="score" id="scoreCard">
+          <div class="eyebrow">Scorecard</div>
+          <h2 style="margin-top:6px" id="scoreTitle">Mock complete.</h2>
+          <p class="lede" id="scoreVerdict"></p>
+          <div class="score-grid">
+            <div class="score-cell"><b id="scoreAvg">4.0</b><span>average rating (out of 5)</span></div>
+            <div class="score-cell"><b id="scoreBest">4.2</b><span>best mock score so far</span></div>
+            <div class="score-cell"><b id="scoreTotal">3</b><span>mock interviews done</span></div>
+          </div>
+          <ul class="score-list" id="scoreList"></ul>
+          <div class="stage-actions">
+            <button class="btn btn-primary" id="againBtn" type="button">Practice again</button>
+            <button class="btn btn-dark btn-sm" id="reviewBankBtn" type="button">Review these questions in the bank</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BANK ============ -->
+    <style>
+    .bank-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--paper2);border:1.5px solid var(--line2);border-radius:99px;padding:10px 16px}
+    .search input{border:none;outline:none;background:transparent;flex:1;font-size:15px}
+    .search input::placeholder{color:var(--muted)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip-btn{border:1.5px solid var(--line2);background:var(--paper2);border-radius:99px;padding:8px 15px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+    .chip-btn.on{background:var(--ink);color:#f7f2e9;border-color:var(--ink)}
+    .bank-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .qcard{background:var(--paper2);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+    .qcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+    .qcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .qcard h3{font-size:17.5px;line-height:1.3;font-weight:650}
+    .qcard .cat{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--bronze-d)}
+    .qcard .foot{display:flex;gap:6px;align-items:center;margin-top:auto;flex-wrap:wrap}
+    .qcard .done-tag{font-size:12px;font-weight:700;color:#4c6428}
+    .qcard .star-tag{font-size:12px;font-weight:700;color:var(--bronze-d)}
+    .empty{padding:34px;text-align:center;color:var(--muted)}
+    @media(max-width:900px){.bank-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.bank-grid{grid-template-columns:1fr}}
+    /* modal */
+    .modal{position:fixed;inset:0;z-index:150;background:rgba(24,15,8,.66);display:none;align-items:flex-end;justify-content:center;padding:0}
+    .modal.open{display:flex}
+    .modal .sheet{background:var(--paper2);border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:26px 26px 30px;animation:sheetUp .35s cubic-bezier(.2,.9,.3,1.05) both}
+    .modal .sheet h3{font-size:24px;line-height:1.25;margin:8px 0 4px}
+    .modal .sheet .why{background:#fdf3dd;border:1px solid #e8cd9a;border-radius:14px;padding:14px 16px;margin:14px 0;font-size:14.5px}
+    .modal .sheet .why b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8a5a12;margin-bottom:4px}
+    .modal .sheet h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--terra);margin:16px 0 8px}
+    .modal .sheet ul{padding-left:20px;font-size:15px;color:var(--ink2)}
+    .modal .sheet ul li{margin-bottom:5px}
+    .modal .sheet .sample{background:var(--paper);border-left:3px solid var(--bronze);border-radius:0 12px 12px 0;padding:13px 15px;font-size:14.5px;color:var(--ink2);font-style:italic}
+    .modal .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+    .modal .close-x{float:right;background:var(--paper);border:1.5px solid var(--line2);border-radius:50%;width:38px;height:38px;font-size:19px;line-height:1;color:var(--ink2)}
+    </style>
+
+    <section id="bankSec" aria-label="Question bank">
+      <div class="sec-head"><span class="n">02</span><h2>The question bank</h2></div>
+      <p class="sec-sub">48 questions interviewers actually ask — with <b>why they ask</b>, a model outline and a sample answer. Tap any card. Star the ones that scare you; mark them practised when you can answer out loud without notes.</p>
+      <div class="bank-tools">
+        <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7a6248" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="bankSearch" type="search" placeholder="Search questions — try “salary”, “closure”, “weakness”…” aria-label="Search questions"></label>
+        <button class="btn btn-ghost btn-sm" id="starredOnlyBtn" type="button" aria-pressed="false">Starred only</button>
+      </div>
+      <div class="chips" id="catChips" role="group" aria-label="Filter by category"></div>
+      <div style="height:14px"></div>
+      <div class="bank-grid" id="bankGrid"></div>
+      <div class="card empty" id="bankEmpty" hidden>No questions match that search. Try a shorter word — “salary”, “team”, “JavaScript”.</div>
+      <p class="small muted" style="margin-top:12px"><span id="bankCount">48</span> questions shown &middot; <span id="bankPractised">9</span> practised &middot; <span id="bankStarred">0</span> starred</p>
