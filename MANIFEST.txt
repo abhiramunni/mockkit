@@ -1,0 +1,3 @@
+MockKit — Interview Prep, Rehearsed Like a Pro
+Live: https://abhiramunni.github.io/mockkit/
+Files: index.html, mockkit-hero.webp, mockkit-flatlay.webp, README.md, qa-test.js, favicon.svg, .nojekyll, LICENSE, MANIFEST.txt, 404.html, robots.txt
